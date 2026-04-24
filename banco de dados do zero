@@ -1,0 +1,56 @@
+CREATE DATABASE OficinaMecanica;
+USE OficinaMecanica;
+
+-- Tabela Cliente
+CREATE TABLE Cliente (
+    idCliente INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    CPF CHAR(11) UNIQUE NOT NULL,
+    Telefone VARCHAR(15)
+);
+
+-- Tabela Veiculo
+CREATE TABLE Veiculo (
+    idVeiculo INT AUTO_INCREMENT PRIMARY KEY,
+    idCliente INT,
+    Placa CHAR(7) UNIQUE NOT NULL,
+    Modelo VARCHAR(50),
+    Marca VARCHAR(30),
+    FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
+);
+
+-- Tabela Mecânico
+CREATE TABLE Mecanico (
+    idMecanico INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    Endereco VARCHAR(255),
+    Especialidade VARCHAR(50)
+);
+
+-- Tabela Ordem de Serviço (OS)
+CREATE TABLE OrdemServico (
+    idOS INT AUTO_INCREMENT PRIMARY KEY,
+    idVeiculo INT,
+    DataEmissao DATE NOT NULL,
+    DataConclusao DATE,
+    ValorTotal FLOAT,
+    Status ENUM('Aberto', 'Em Análise', 'Aprovado', 'Concluído', 'Cancelado') DEFAULT 'Aberto',
+    FOREIGN KEY (idVeiculo) REFERENCES Veiculo(idVeiculo)
+);
+
+-- Tabela Serviço (Catálogo)
+CREATE TABLE Servico (
+    idServico INT AUTO_INCREMENT PRIMARY KEY,
+    Descricao VARCHAR(100),
+    ValorMaoDeObra FLOAT NOT NULL
+);
+
+-- Tabela Itens da OS (Relacionamento N:M entre OS e Serviço)
+CREATE TABLE ItensOS (
+    idOS INT,
+    idServico INT,
+    Quantidade INT DEFAULT 1,
+    PRIMARY KEY (idOS, idServico),
+    FOREIGN KEY (idOS) REFERENCES OrdemServico(idOS),
+    FOREIGN KEY (idServico) REFERENCES Servico(idServico)
+);
